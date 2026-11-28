@@ -68,6 +68,7 @@ class Camera():
     def estimate(self) -> float:
         test_img = self._get_img()
 
+        # Convert image to grayscale
         gray_img = cv2.cvtColor(test_img, cv2.COLOR_BGR2GRAY)
         mean = np.mean(gray_img)
         percent = self._value_to_percent(mean)
@@ -76,14 +77,14 @@ class Camera():
 
         return percent
     
-    def _get_img(self):
+    def _get_img(self) -> numpy.ndarray:
         # Device index of webcam is usually 0
         capture = cv2.VideoCapture(self.camera_id)
 
         if not capture.isOpened():
             sys.exit(f"Error, unable to access camera {self.camera_id}")
 
-        # Disregard initial frames as camera focases
+        # Disregard initial frames to allow camera to focus
         for _ in range(self.warmup):
             ret, frame = capture.read()
             if not ret:
@@ -95,12 +96,15 @@ class Camera():
         return frame
 
     def _value_to_percent(self, value: float) -> float:
+        # Define a brightness range scale
         brightness_lower_bound = 60
         brightness_upper_bound = 150
 
+        # Adjust value such that it falls on a 0 - 100 scale
         adjusted_value = min(value - brightness_lower_bound, brightness_upper_bound)
         percent = adjusted_value / (brightness_upper_bound - brightness_lower_bound)
 
+        # Ensure that percent is not lower than minimum (prevent turning backlight off completely)
         percent = max(min(percent * self.brightness_offset, 1), self.min_brightness)
         return percent
 
@@ -112,22 +116,22 @@ class AdjustSystem():
         self.verbose = verbose
 
         self.devices = {}
+        # Every GPU will have a device, set all devices since we don't know which is active
         self.devices["display"] = [os.path.join(self.dp_bl_path, device) for device in os.listdir(self.dp_bl_path)]
-        
 
-    def set_display(self, level: float):
+    def set_display(self, level: float) -> None:
         for controller_path in self.devices["display"]:
             max_value = int(self._read_value(os.path.join(controller_path, "max_brightness")))
             new_value = str(int(max_value * level))
             if self.verbose: print(f"[Verbose] Controller: {Path(controller_path).name}, max value: {max_value}, new value: {new_value} ({int(level*100)}%)")
             self._write_value(os.path.join(controller_path, "brightness"), new_value)
 
-    def set_keyboard(self, level: int):
+    def set_keyboard(self, level: int) -> None:
         kb_levels = {0: "Disabled", 1: "Dim", 2: "Bright"}
         self._write_value(os.path.join(self.kb_bl_path, "current_value"), kb_levels[level])
         if self.verbose: print(f"[Verbose] Controller: {Path(self.kb_bl_path).name}, new value: {kb_levels[level]}")
 
-    def _write_value(self, path: Path, value: str):
+    def _write_value(self, path: Path, value: str) -> None:
         try:
             with open(path, "w") as file:
                 v = file.write(value.strip() + "\n")
@@ -139,7 +143,7 @@ class AdjustSystem():
         except Exception as e:
             sys.exit(f"Error, {e}")
 
-    def _read_value(self, path: Path):
+    def _read_value(self, path: Path) -> None:
         try:
             with open(path, "r") as file:
                 v = file.read().strip()
