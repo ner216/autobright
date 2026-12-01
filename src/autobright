@@ -143,7 +143,7 @@ class AdjustSystem():
         except Exception as e:
             sys.exit(f"Error, {e}")
 
-    def _read_value(self, path: Path) -> None:
+    def _read_value(self, path: Path) -> str:
         try:
             with open(path, "r") as file:
                 v = file.read().strip()
