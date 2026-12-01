@@ -14,10 +14,11 @@ I initially tried to implement as a Dbus service. This failed as the keyboard ba
 
 ## Quick Start
 
-**Requirements:**
-- Setup script supports Fedora 45
+- Setup script tested on: 
+    - Fedora 45
+    - Ubuntu 26.04
 
-Install Autobright with the setup script:
+Installing Autobright with the setup script:
 
 ```bash
 ./setup.sh install

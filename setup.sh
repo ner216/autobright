@@ -9,11 +9,25 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 install_deps() {
-    dnf --setopt=install_weak_deps=False install python3-opencv
+    if command -v dnf >/dev/null 2>&1; then
+        dnf --setopt=install_weak_deps=False install python3-opencv
+    elif command -v apt >/dev/null 2>&1; then
+        apt install python3-opencv
+    else
+        echo "Unknown Distro"
+        exit 1
+    fi
 }
 
 uninstall_deps() {
-    dnf remove python3-opencv
+    if command -v dnf >/dev/null 2>&1; then
+        dnf remove python3-opencv
+    elif command -v apt >/dev/null 2>&1; then
+        apt remove python3-opencv
+    else
+        echo "Unknown Distro"
+        exit 1
+    fi
 }
 
 install_app() {
